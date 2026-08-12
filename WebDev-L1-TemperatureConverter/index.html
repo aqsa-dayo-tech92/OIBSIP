@@ -1,0 +1,120 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Temperature Converter Website - Task 3</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-zinc-950 text-zinc-100 font-sans antialiased min-h-screen flex items-center justify-center p-4">
+
+    <!-- Central Converter Widget Frame -->
+    <div class="w-full max-w-sm bg-zinc-900 border border-zinc-800 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6 relative overflow-hidden">
+        <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-blue-500 to-indigo-600"></div>
+        
+        <div class="space-y-1.5 text-center">
+            <span class="px-2 py-0.5 text-[10px] font-mono font-bold tracking-wider bg-blue-500/10 text-blue-400 rounded">Interactive Logic Module</span>
+            <h1 class="text-xl font-bold text-white">Temperature Converter</h1>
+            <p class="text-xs text-zinc-400">Performs multi-scale algorithmic data transformations instantly.</p>
+        </div>
+
+        <!-- Input Field component -->
+        <div class="space-y-2">
+            <label for="tempInput" class="block text-xs font-bold font-mono tracking-wide text-zinc-400 uppercase">Input Numeric Value</label>
+            <input type="text" id="tempInput" placeholder="e.g. 25 or -40" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-3 text-sm font-mono focus:outline-none focus:border-blue-500 transition text-white">
+        </div>
+
+        <!-- Metric Dropdown Selection Component -->
+        <div class="space-y-2">
+            <label for="sourceUnit" class="block text-xs font-bold font-mono tracking-wide text-zinc-400 uppercase">Baseline Unit Scale</label>
+            <select id="sourceUnit" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-blue-500 transition text-zinc-200">
+                <option value="C">Celsius (°C)</option>
+                <option value="F">Fahrenheit (°F)</option>
+                <option value="K">Kelvin (K)</option>
+            </select>
+        </div>
+
+        <!-- Trigger Calculation Button -->
+        <button onclick="calculateMetrics()" class="w-full bg-gradient-to-r from-blue-500 to-indigo-600 text-white font-semibold py-3 rounded-xl shadow-lg shadow-blue-500/10 hover:opacity-95 transition text-sm">
+            Execute Conversion
+        </button>
+
+        <!-- Reactive UI Response Display Panel -->
+        <div id="feedbackPanel" class="hidden p-4 rounded-xl border text-xs font-mono leading-relaxed">
+            <p id="feedbackText" class="text-center font-medium"></p>
+        </div>
+    </div>
+
+    <!-- Core Conversion Algorithm Engine Javascript -->
+    <script>
+        function calculateMetrics() {
+            const inputField = document.getElementById('tempInput');
+            const targetScale = document.getElementById('sourceUnit').value;
+            const outputPanel = document.getElementById('feedbackPanel');
+            const outputTextPlace = document.getElementById('feedbackText');
+
+            const filteredValueRaw = inputField.value.trim();
+            outputPanel.className = "hidden p-4 rounded-xl border text-xs font-mono leading-relaxed";
+
+            // CHECKLIST MANDATE: Reject non-numeric patterns or blank records
+            if (filteredValueRaw === "" || isNaN(filteredValueRaw)) {
+                outputPanel.className = "p-4 rounded-xl border text-xs font-mono bg-red-500/10 border-red-500/20 text-red-400";
+                outputTextPlace.innerText = "⚠️ ERROR: Invalid input. Value must be a valid real number string.";
+                outputPanel.classList.remove('hidden');
+                return;
+            }
+
+            const parsedScalar = parseFloat(filteredValueRaw);
+
+            // Bounds constraints modeling thermal boundary limits
+            const ZERO_C = -273.15;
+            const ZERO_F = -459.67;
+            const ZERO_K = 0;
+
+            // CHECKLIST MANDATE: Terminate execution upon violation of absolute zero thresholds
+            if (
+                (targetScale === 'C' && parsedScalar < ZERO_C) ||
+                (targetScale === 'F' && parsedScalar < ZERO_F) ||
+                (targetScale === 'K' && parsedScalar < ZERO_K)
+            ) {
+                outputPanel.className = "p-4 rounded-xl border text-xs font-mono bg-yellow-500/10 border-yellow-500/20 text-yellow-400 text-left";
+                outputTextPlace.innerText = "⚠️ THERMODYNAMIC LIMIT: The temperature provided violates absolute zero constraints.";
+                outputPanel.classList.remove('hidden');
+                return;
+            }
+
+            let cResult = 0, fResult = 0, kResult = 0;
+
+            // Core Formula Matrix Processing Pipeline
+            if (targetScale === 'C') {
+                cResult = parsedScalar;
+                fResult = (parsedScalar * 9/5) + 32;
+                kResult = parsedScalar + 273.15;
+            } else if (targetScale === 'F') {
+                cResult = (parsedScalar - 32) * 5/9;
+                fResult = parsedScalar;
+                kResult = ((parsedScalar - 32) * 5/9) + 273.15;
+            } else if (targetScale === 'K') {
+                cResult = parsedScalar - 273.15;
+                fResult = ((parsedScalar - 273.15) * 9/5) + 32;
+                kResult = parsedScalar;
+            }
+
+            // Generate clean matrix output layout string maps
+            const matrixTemplateLog = `
+                Input Stream: ${parsedScalar.toFixed(2)}°${targetScale}<br><br>
+                [Simultaneous Matrix Conversions]:<br>
+                • Celsius Target: ${cResult.toFixed(2)} °C<br>
+                • Fahrenheit Target: ${fResult.toFixed(2)} °F<br>
+                • Kelvin Target: ${kResult.toFixed(2)} K
+            `;
+
+            outputPanel.className = "p-4 rounded-xl border text-xs font-mono bg-blue-500/10 border-blue-500/20 text-blue-400 text-left";
+            outputPanel.innerHTML = matrixTemplateLog;
+            outputPanel.classList.remove('hidden');
+        }
+    </script>
+
+</body>
+</html>
